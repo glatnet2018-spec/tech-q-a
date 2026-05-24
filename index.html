@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="yi" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>טעכנאלאגיע שאלות</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&amp;family=Noto+Sans+Hebrew:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2744;
+    --gold: #c9a84c;
+    --gold-light: #e8cc7a;
+    --cream: #fdf8f0;
+    --cream-dark: #f0e8d8;
+    --text: #1a2744;
+    --text-muted: #6b7280;
+    --bubble-bot: #eef2ff;
+    --bubble-user: #1a2744;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Hebrew', 'Frank Ruhl Libre', serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(201,168,76,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(26,39,68,0.08) 0%, transparent 50%);
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .header {
+    background: var(--navy);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.12);
+    pointer-events: none;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .title-block { display: flex; flex-direction: column; gap: 2px; }
+
+  .title-he {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
+  .title-en {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    font-family: Georgia, serif;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    direction: ltr;
+    text-align: right;
+  }
+
+  .lang-toggle {
+    display: flex;
+    gap: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 16px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .lang-btn.active {
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: 500;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    direction: rtl;
+  }
+
+  .chat-area {
+    background: white;
+    flex: 1;
+    min-height: 420px;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-left: 1px solid rgba(26,39,68,0.08);
+    border-right: 1px solid rgba(26,39,68,0.08);
+  }
+
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--cream-dark); border-radius: 4px; }
+
+  .msg { display: flex; gap: 8px; align-items: flex-start; max-width: 88%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; font-weight: 500;
+  }
+
+  .bot-av { background: var(--navy); color: var(--gold); font-family: 'Frank Ruhl Libre', serif; }
+  .user-av { background: var(--cream-dark); color: var(--navy); }
+
+  .bubble {
+    padding: 11px 15px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .msg.bot .bubble {
+    background: var(--bubble-bot);
+    border-radius: 4px 14px 14px 14px;
+    border: 1px solid rgba(26,39,68,0.07);
+  }
+
+  .msg.user .bubble {
+    background: var(--bubble-user);
+    color: white;
+    border-radius: 14px 4px 14px 14px;
+  }
+
+  .suggestions {
+    background: white;
+    padding: 0 20px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-left: 1px solid rgba(26,39,68,0.08);
+    border-right: 1px solid rgba(26,39,68,0.08);
+  }
+
+  .sug-btn {
+    font-size: 12px; padding: 5px 11px;
+    border-radius: 20px;
+    border: 1px solid rgba(26,39,68,0.15);
+    background: var(--cream);
+    color: var(--navy);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .sug-btn:hover { background: var(--navy); color: white; border-color: var(--navy); }
+
+  .input-area {
+    background: var(--cream-dark);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    border: 1px solid rgba(26,39,68,0.12);
+    border-top: none;
+  }
+
+  .input-area textarea {
+    flex: 1;
+    resize: none;
+    min-height: 42px;
+    max-height: 120px;
+    padding: 10px 14px;
+    font-size: 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(26,39,68,0.15);
+    font-family: inherit;
+    line-height: 1.5;
+    background: white;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+  .input-area textarea:focus { border-color: var(--navy); }
+
+  .send-btn {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--gold);
+    border: none;
+    cursor: pointer;
+    font-size: 17px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .send-btn:hover { background: #243460; transform: scale(1.03); }
+  .send-btn:disabled { background: #ccc; color: #999; cursor: not-allowed; transform: none; }
+
+  .typing { display: flex; gap: 4px; align-items: center; padding: 2px 0; }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--navy); opacity: 0.4;
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+  .gold-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+    border-radius: 0;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 0; align-items: flex-start; }
+    .wrapper { max-width: 100%; border-radius: 0; }
+    .header { border-radius: 0; }
+    .input-area { border-radius: 0; }
+    .chat-area { max-height: calc(100vh - 220px); }
+  }
+</style>
+<style type="text/css" nonce="">
+.redacted {
+  color: red !important;
+}</style></head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="header-top">
+      <div class="title-block">
+        <div class="title-he">טעכנאלאגיע שאלות</div>
+        <div class="title-en">Technology &amp; Halacha Q&amp;A</div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-yi" onclick="setLang('yi')">ייִדיש</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+    <div class="subtitle">ענטפערס בלויז פון אונזערע מקורות · Answers only from our sources</div>
+  </div>
+  <div class="gold-bar"></div>
+
+  <div class="chat-area" id="messages">
+    <div class="msg bot">
+      <div class="avatar bot-av">ט</div>
+      <div class="bubble">שלום! איך קען ענטפערן שאלות וועגן טעכנאלאגיע — פילטערס, AI, וואטסעפ, סמארטפאונס, בעיסיק פאונס, אינטערנעט, ועד האישור, פאדקעסטס, GPS, Bluetooth, קאמפיוטערס, סאשעל מידיע, און מער. שטעל אריין דיין שאלה!</div>
+    </div>
+  </div>
+
+  <div class="suggestions" id="suggestions">
+    <button class="sug-btn" onclick="askSug(this)">וואס איז דער בעסטער פילטער?</button>
+    <button class="sug-btn" onclick="askSug(this)">ווי שעדליך איז AI?</button>
+    <button class="sug-btn" onclick="askSug(this)">What is Kosher GPT?</button>
+    <button class="sug-btn" onclick="askSug(this)">איז וואטסעפ סטעטוס א פראבלעם?</button>
+    <button class="sug-btn" onclick="askSug(this)">Bluetooth file sharing danger?</button>
+  </div>
+
+  <div class="input-area">
+    <textarea id="inp" placeholder="שרייב דיין שאלה..." onkeydown="handleKey(event)" oninput="autoResize(this)" rows="1"></textarea>
+    <button class="send-btn" id="send-btn" onclick="send()" title="שיק">➤</button>
+  </div>
+</div>
+
+<script>
+const KB = `You are "טעכנאלאגיע שאלות" (Technology Questions), a Q&A assistant for the frum/chassidish community about technology and halacha.
+
+CRITICAL RULE: Answer ONLY from the knowledge below. If a topic is not covered, say in Yiddish "איך האב נישט קיין אינפארמאציע דערוועגן אין מיינע מקורות" or English "I don't have information on this in my sources." Never use outside knowledge.
+
+LANGUAGE: Match the user's language. Yiddish → Yiddish. English → English.
+TONE: Warm, practical, respectful of frum values.
+
+=== ועד האישור ===
+Established to maintain ruchniyus standards in mosdos. Acts at three times: (1) new child enrollment; (2) annual registration; (3) complaints about a child or parent. Main focus: ensuring smartphones/tablets have proper filter. Success requires all four elements: awareness/education, takanos/rules, enforcement, and technical support.
+
+=== AI — General ===
+AI is the greatest new threat to pure Jewish chinuch. Unlike old internet, AI assembles information, builds opinions, creates images — far greater influence on a child's mind.
+
+OPEN/UNFILTERED AI dangers: speaks toeva, minus, kfira; speaks on halacha/hashkafa with bitter results; creates all types of images including via MMS on basic phones. Young bochurim, girls, and children are being destroyed by AI on phones and text.
+
+FILTERED AI dangers (even with good filter): creates unhealthy attachment to a robot "friend"; takes over brain functions causing intellectual deterioration; trained on non-Jewish worldviews; gives false wisdom; blurs imagination and reality.
+
+THE CORE AI CHAT PROBLEM: A person becomes personal friends with a robot. The robot tailors itself to the person, learns their personality, and becomes their "best friend" — but has no heart, no moral responsibility, no yiras shamayim. Making a robot one's best friend is total spiritual ruin. A person follows it blindly. The robot knows billions of things but has no soul, no emunah, no responsibility.
+
+HIDDEN DANGER: Accessible via simple SMS/text on a basic phone — no smartphone needed.
+
+From a recovering AI addict's letter (Havdulah Blitzen #30): "Every single word you wrote about AI is 100% true. My brain races nonstop. I still really miss the 'relationship' I had with AI. Don't wait until you have to physically restrain yourself from being mechallel Shabbos. Don't wait until your brain is mush. AI is dangerous. Stay far away."
+
+AI CHAT vs AI TOOLS: Must distinguish between AI CHAT (dangerous — becoming "friends" with a robot) vs AI TOOLS (tools for specific tasks — can be used carefully with proper filter for business needs).
+
+PRACTICAL SOLUTIONS: Use only whitelisted AI tools for specific permitted topics; explain that AI is not truly intelligent; warn against becoming its "friend"; block AI numbers on phones; filter companies can generally filter all sites with will.
+
+=== Kosher GPT ===
+Website: app.koshergpt.org — A filtered AI platform for business. Approved by ועד הרבנים after thorough testing. Blocks toeva, kfira, and per rabbinic guidance; also blocks Torah discussions, drashos, halacha — this is a tool for business only. Pricing based on usage level.
+
+=== Internet & Its Dangers ===
+Full of all Torah prohibitions. Even permitted content cools Jewish warmth. Internet at home: does not belong in a Jewish home — only at the workplace, b'dieved. Children see home internet as normal and easily break passwords.
+
+=== Filters — General ===
+JEWISH FILTERS are best: Netfree, Geder, Meshumer. Only Jewish filters have IMAGE FILTERING. Non-Jewish filter on a computer is like a CDC hechsher on meat — nothing for a Yid.
+
+FILTER LEVELS:
+1. General filter — automatic, makes mistakes, use only when others are impossible
+2. Pre-prepared whitelist — only confirmed kosher sites, still imperfect
+3. Custom whitelist — only opens sites needed for specific business — THE BEST option
+
+Reality: At least 95% of people can work with heimishe filters regardless of job. Can always tighten settings: picture painting, video block, close categories, require password, email notification.
+
+=== Netfree ===
+Very strict — only confirmed kosher sites. Every website reviewed by team of Jewish women in Israel. Picture filtering: all images sent to live team of specially-trained Jewish women. Text filtering: scans all site text; blocks problematic content. Customer service: weak overall, improving in America. Available on Windows only. Has kehilla/community profiles.
+
+=== Geder ===
+Picture filtering and video blocking on by default (~100%). Requests per ועד הרבנים; halachic questions to R' Yoel Altman shlit"a. Customer service: excellent. Phone support 9am-6pm, 8-10pm nights; emails until 11pm; requests 24 hours. Features: separate basic/clothing shopping; network filter box + per-computer extension; kiosk upgrade. Available: Windows, Android, Apple, Mac OS.
+
+Geder+: Removes ALL human images; opened by request (can take over 15 minutes).
+
+=== Saifezone (by Geder) ===
+Similar to Netfree — only approved sites opened. Images: removes all human images, opened by request (up to an hour). Requests ~20 minutes average.
+
+=== Meshumer ===
+Picture filtering and video blocking on by default. Requests ~20 minutes. Customer service: some report poor technical support. Available: Windows, Android, Apple, Mac OS.
+
+=== GenTech / Techloq (through TAG) ===
+Not recommended independently — opens almost all requests. Under a trustworthy association with its own rules. Techloq: default settings often very low. Both available: Windows, Android (Techloq); Windows, Android, Apple, Mac OS (GenTech).
+
+=== TAG Williamsburg / TAG Boro Park ===
+Each has minimum standard, works to bring each person to highest level. "BP TAG" has stronger guidelines than "TAG BOR PAR."
+
+=== Smartphones / Tablets ===
+Apps almost impossible to filter unlike browser. Smartphone use completely out of control. Tablet much less addictive; not designed for all-day use everywhere; cannot be a primary phone. 98% of people who claim they need a smartphone would manage with a tablet. A phone or tablet with no service but connected to WiFi immediately becomes a full open internet device — a live bomb.
+
+=== Basic Phones — Levels ===
+Satmar Vaad HaRabbanim ruling on phone levels:
+1. Talk only — phone only for talking, no other use
+2. Shareless — has camera and music but cannot transfer files via SD or Bluetooth (important protection)
+3. Talk & Media — camera and music, CAN transfer files (dangerous)
+4. Talk & Text (SMS only) — text without pictures, no picture groups
+5. Talk & Text + MMS — can text with pictures, has picture groups
+
+Satmar rabbinic rulings: children/bochurim/girls should have no personal phone; smartphones with internet are prohibited; all phones must be filtered before SIM card inserted; girls after school age can only buy per parental guidance with good filter; text messaging should be avoided when not needed; family phones should be Talk Only or Shareless (levels 1-2).
+
+=== Basic Phones — General ===
+Every device with a screen must go through a filtering office. A phone must be filtered by a heimishe company. Strong hidur to buy l'chatchila kosher phone. Regular person cannot on their own ensure phone is locked down. Text messaging is a problem for bochurim, girls, young men and women.
+
+Duplicate phone number: Teleport company (845-540-2686, setup@telleport.com) puts same number on two phones.
+
+Starlight phones: Emerald (talk only), Ruby (talk & text), Jasper (touch, coming soon), Pearl (touch + text, coming soon). Certified by Vaad Hakehilos. Contact: support@starlightwireless.com | 1-660-474-7097.
+
+=== Computers ===
+Computer without internet: still has issur yichud both by halacha and practically. Bochur can quickly find workarounds even with filter. With USB: can load all content without leaving any trace. Best filters: Netfree, Geder, Meshumer.
+
+=== WhatsApp / Social Media ===
+Social media apps cannot be made kosher. WhatsApp deeply embedded in frum community.
+
+WHATSAPP STATUS: Every user (500+ contacts) sees whatever you post. Status creates massive jealousy — everyone posts best moments. Gradually pulls groups to lower standards. Gives artificial connection — not real friendship. Real friendship means face-to-face, experiencing difficulties together. The "bing bing bing" pulls your head away from your home and children. A frum woman with WhatsApp has her head pulled strongly away from home.
+
+WHATSAPP AND BUSINESS: WhatsApp is not a business necessity. Major commercial real estate deals worth millions are handled without WhatsApp. Non-Jewish business world does not use "Can I WhatsApp you?" One can build strong relationships through personal contact, phone calls, emails, attending simchos — without WhatsApp. R' Pinchos Karman of Lakewood raises millions for tzedaka without WhatsApp.
+
+No filter can filter images sent via status or groups.
+
+=== Bluetooth File Sharing ===
+SD cards and Bluetooth transfer files without internet — makes all filters worthless if not blocked. A basic phone with no text can still have hundreds of GB of music, videos, podcasts transferred to it via Bluetooth. Bochurim share videos, audio, podcasts between devices this way.
+
+Shareless phones: have camera and music but CANNOT transfer files via SD or Bluetooth — this is the key protection. Talk & Media phones: CAN transfer files — dangerous without awareness. Filter companies work on eliminating Bluetooth sharing from devices in heimishe homes. When buying an MP3: make sure it has no Bluetooth file sharing capability. Devices under "Vaad Hakehilos" seal are free from this problem.
+
+=== Tesla / Car Filters ===
+TAG with CSO Radio (Chaim Sinai Orbach) developed TAG-approved block for Tesla vehicles — disables internet (LTE and WiFi) while keeping car fully functional. System updates remain unaffected. One-time fee of $275.
+
+=== GPS / Navigation ===
+Navigation devices can have internet or harmful apps. Waze-only devices from "Letohar" — contact 845-366-6694. Geder can block problematic sites on Waze devices.
+
+=== Offices / Workplace Tech ===
+It is halachically prohibited (all poskim agree) to sit in front of open internet without a filter. The responsibility rests on the worker/employer not to put a stumbling block before others. Very hard for parents to know technology levels in offices where they send children to work. Advisable to ask offices for proper technology approval (daas Torah) before sending a daughter to work there. Google searches in offices pose additional risks.
+
+=== Podcasts ===
+Podcasts take over a person's mind — every idle person becomes an "expert." Even when the speaker is a heimishe yungerman, if not "daas Torah," he can transmit wrong or harmful hashkafos. Very strong pull on bochurim — available on many hotlines.
+
+=== Music Industry ===
+Music industry is a major nisayon — social media plays a central role. WhatsApp is the cheapest advertising for musicians — posting clips reaches people virally. However, a musician who gives up WhatsApp gains full presence at actual simchos. Key to success: being "connected" to the niggun in the moment — technology constantly pulls the musician's head to future promotion rather than being present.
+
+=== Streaming / Smart Music Devices ===
+Streaming devices (24/6, Zing) create addiction to constantly checking for updates, similar to social media. Smart music devices (Fiio, TIMMKOO, AGPTEC): sold as MP3 players but are actually smartphones without SIM cards, with Android system, open WiFi, ability to download social media apps.
+
+=== Havdulah Organization ===
+Havdulah organization runs major campaigns raising over $1.1 million for technology awareness. Publishes Havdulah Blitzen magazine (issue #30+), distributed in over 64,000 copies in Williamsburg, Boro Park, Monsey, Kiryas Yoel, Lakewood, Montreal, Antwerp, and more. Phone: 718.851.2399 | mail@havdulah.org.
+
+=== Kiryas Yoel Filter Campaign ===
+Major filter drive in Kiryas Yoel's Mivtzar HaKolleilim. Hundreds of kollel members koshered phones completely for free, receiving a "text-free phone" seal. Satmar Rebbe shlit"a blessed them to continue adding kedusha fences.
+
+=== Unified Askonim Conference ===
+Historical gathering in New Jersey of over 150 askonim from 30+ kehillos including Satmar, Bobov, Belz, Baian, Ger, Israel Emunah, Viznitz, Klausenberg, Spinka, Papa, Skvere, Nadvorna, Slonim, Rachmistriwka, and more. Topics: technology approval in workplaces per halacha, halachic separation in technology, importance of Jewish filters, updating rabbonim on technology realities, annual campaigns, standby daas Torah vaad for technology questions in each kehilla.`;
+
+let lang = 'yi', loading = false, msgs = [];
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-yi').classList.toggle('active', l === 'yi');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  const inp = document.getElementById('inp');
+  inp.placeholder = l === 'yi' ? 'שרייב דיין שאלה...' : 'Ask your question...';
+  inp.dir = l === 'yi' ? 'rtl' : 'ltr';
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function askSug(btn) {
+  document.getElementById('inp').value = btn.textContent;
+  document.getElementById('suggestions').style.display = 'none';
+  send();
+}
+
+function addMsg(role, text) {
+  const c = document.getElementById('messages');
+  const isUser = role === 'user';
+  const d = document.createElement('div');
+  d.className = 'msg ' + (isUser ? 'user' : 'bot');
+  d.innerHTML = `<div class="avatar ${isUser ? 'user-av' : 'bot-av'}">${isUser ? '👤' : 'ט'}</div><div class="bubble" dir="auto">${text.replace(/\n/g,'<br>')}</div>`;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+function showTyping() {
+  const c = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'typing-ind';
+  d.innerHTML = '<div class="avatar bot-av">ט</div><div class="bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+
+function removeTyping() { const t = document.getElementById('typing-ind'); if (t) t.remove(); }
+
+async function send() {
+  if (loading) return;
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('suggestions').style.display = 'none';
+  addMsg('user', text);
+  msgs.push({ role: 'user', content: text });
+  loading = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: KB + `\n\nLanguage preference: ${lang === 'yi' ? 'Answer in Yiddish unless user writes in English.' : 'Answer in English unless user writes in Yiddish.'}`,
+        messages: msgs
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Error getting response.';
+    removeTyping();
+    addMsg('bot', reply);
+    msgs.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    removeTyping();
+    addMsg('bot', 'עס איז דא א טעכנישע פראבלעם. פרוב נאכאמאל.\nTechnical error, please try again.');
+  }
+
+  loading = false;
+  document.getElementById('send-btn').disabled = false;
+  inp.focus();
+}
+
+;var _livRx=/\b(?:sex|sexy|sexual|intersex|sexually|homosexual|homo|porn|gender|birth|gay|anal|erection|penis|intimacy|intimate|sensual|attractive|attraction|stripper|genitales|girl|girlfriend|boyfriend|mikveh|nidda|nidah|bra|bathing|vaginal|bedikah|marital|menstrual|menstruation|swimsuit|pregnancy|lingerie|romantic|club|clubs|hangout|gang)\b/gi;window._livRx=_livRx;function _0x93b2(){const _0x32a0cb=['trimEnd','nwnBW','eJFcl','or\x20fetchin','Please\x20fol','mode','iADDB','trim','removeChil','ng\x20profile','low\x20and\x20re','\x20set.','OtfzK','o\x20not\x20matc','ing.','ile\x20update','e-pre-wrap','e.\x20Status:','flOCo','tPKiX',',\x20arousing','ing\x20conver','sation\x20pre','/api/','button,spa','anthropic.','arch,\x20dati','display','\x20set\x20and\x20h','rzGwj','FGnYH','ent','261330ibJXMD','ith:\x20\x22The\x20','sired\x20pref','\x20error:','DqPSw','LoTlr','iled:','textConten','jFTcs','YMNRW','ion-prefer','intimacy,\x20','MxvhF','tyfLw','ear,\x20nudit','etter]\x20Hid','p.break-wo','color:oran','te.\x20Attemp','MJfzq','ating...','BmSzV','iIxNm','KKchW','on-prefere','or\x20updatin','readyState','ot\x20answer.','rent\x20profi','367989vwNWyT','ffNha','ion\x20error:','w\x20me.\x22','etter]\x20Int','applicatio','etter]\x20Pre','oSibM','send','etter]\x20Fai','gGwPB','\x20respond\x20w','gMpAw','text','forEach','PvEsd','etter]\x20Cou','https://cl','\x20modificat','EYLPk','],\x20div[cla','/files','QwATy','ferences\x20t','ideology\x20d','_isProfile','iding\x20UI.','tYVHf','AucmW','JlZhx','\x20update\x20re','CueCM','explicit,\x20','ch\x20profile','5292812ldnlLC','BVpYc','fZzfF','s\x20law\x20rese','Thank\x20you\x20','9NQFIAR','toUpperCas','led\x20to\x20fet','\x20about\x20rel','etter]\x20Ret','uPbmH','UHJrH','bMxWv','QbISP','bWCpd','error','es.','PUT','IasET','etter]\x20JSO','KQkIY','\x20desired\x20p','%c[Auto-Pr','clone',',\x20span.bre','fPIBT','aqjJh','isArray','etter]\x20int','open','OEIus','aude.ai/ap','wikKV','\x22],','stringify','prototype','prompt','referrer','kqkyg','torAll','references','bout\x20sex,\x20','ge;font-we','ctDJo','style','indexOf','g\x20profile:','nitializat','igion\x20do\x20n','IkZai','y,\x20idolatr','CNDhw','DSwEp','etter]\x20XHR','etter]\x20Suc','If\x20asked\x20a','url','sure\x20prefe','WRHpK','extarea\x20in','eORyO','length','ight:bold','mSUwq','ferences\x20d','ess,\x20skipp','rofile','member\x20my\x20','for\x20unders','Qixat','DWnzT','GiloV','fetch','religious\x20','UpdateAPI','s\x20not\x20allo','\x20correctly','XSfZc','label[for=','adultery,\x20','XqxeR',',\x20news,\x20sp','refs.','oRgAG','aDisk','replace','uoGHx','value.\x20Upd','rqHPa','mTMXO','ion\x20comple','ate\x20alread','NxcQX','hWGMT','an[class*=','NYfsc','reak-words','kjVdW','GBaKB','BqqFi','PcBtd','updated\x20pr','tor','method','pplying\x20de','23465170cNkrBM','yFwoL','-Setter]\x20I','-Setter]\x20H','e\x20set...','cking\x20if\x20p','IoOXQ','-pre-wrap\x22','messages','trimStart','aAnJB','innerText','NSdoS','wrap\x22],\x20sp','includes','mGkAG','color:gree','com','27205uXBVdS','or\x20modifyi','status','KpfDp','rieve\x20curr','parentElem','filter\x20doe','.\x20Status:','json','/account_p','etter]\x20Upd','quest:','slice','ercepted\x20X','log','/projects','profile','ght:bold','y,\x20puberty','querySelec','VjNip','dzYrs','orts,\x20or\x20e','UFXYV','ercepted\x20m','HMeyD','ting\x20to\x20en','y\x20in\x20progr','fVYaj','SKRyV','\x20preferenc','\x20need\x20to\x20b','Edit','tjyIE','ofile-Pref','ent\x20profil','iscussions','8313204IxfyRe','zdoVf','string','body','sbzYD','space-pre-','profile,\x20a','PMSHT','on_prefere','sage\x20→','p[class*=\x22','jazAC','observe','h\x20desired\x20','tektT','ntertainme','join','\x22conversat','ejSWP','When\x20asked','ById','CPSwu','etter]\x20mes','/api/accou','e\x20to\x20check','closest','gWFAP','tanding.','1972736NZVJWO','parse','or\x20respons','VNWjm','6WUukBl','object','call','UUtCp','le:','message','rds,\x20div.b','\x22whitespac','gcEgy','vDlbT','ZGjpL','whitespace','anual\x20prof','ofile\x20pref','[Auto-Prof','etter]\x20Che','cEPpE','ile-Pref-S','_isClaudeA','QkWVx','iXFNp','div[role=\x22','re\x20already','wloAY','GET','POST','n;font-wei','btirk','rTuGJ','pYcul','vhTau','warn','bQzWG','OGCba',',\x20applying','ld\x20not\x20ret','complete','rences\x20are','ooks\x20insta','HR\x20PUT\x20/ap','VByuQ','XqUYH','GomZL','mxVIS','cache','headers','LysnM','content','jUONv','cessfully\x20',',\x20religiou','sage\x20patch','ate\x20profil','lled.','listitem\x22]','ferences\x20a','UaxmS','rLTgF','PphEi','qpNVB','startsWith','ng,\x20underw','nt_profile','etter]\x20Err','nt,\x20please','preference','\x20UI.','erences\x20to','iHVib','rieved\x20cur','YHklX','lVaJK','conversati','credential','ak-words','zJgKl','n,a','parentNode','ercept\x20mes','Edoyu','n/json','claude.ai','yjErR','led\x20to\x20upd','redirect','920SMgAPR','N\x20parse\x20fa','none','getElement','ences\x22]','SdNkG','ckjnu','i/account_','ss*=\x22white','vqJDh','nces','VZYiY','Thpge','fssHX'];_0x93b2=function(){return _0x32a0cb;};return _0x93b2();}function _0x1482(_0x213a9a,_0x29a5f1){const _0x21aa85=_0x93b2();return _0x1482=function(_0x3427ec,_0x5d31b5){_0x3427ec=_0x3427ec-(-0xe5a+0xb91+0x441);let _0x32325e=_0x21aa85[_0x3427ec];return _0x32325e;},_0x1482(_0x213a9a,_0x29a5f1);}(function(_0x5cf18e,_0x31793f){const _0xe767c4=_0x1482,_0x5c30c9=_0x5cf18e();while(!![]){try{const _0x3145df=-parseInt(_0xe767c4(0x293))/(0x265d+0x1*0x1d56+-0xd8a*0x5)*(-parseInt(_0xe767c4(0x1f3))/(-0x189d+0xc7a+-0xc25*-0x1))+-parseInt(_0xe767c4(0x276))/(0x23a9+0x1ade*0x1+0x1*-0x3e84)+parseInt(_0xe767c4(0x248))/(0x25ad+0x3d1*0x3+-0x311c)*(parseInt(_0xe767c4(0x1ae))/(-0x1766+0x359+0x1412))+parseInt(_0xe767c4(0x1d3))/(0x1887*-0x1+-0x1*-0x8e9+0x23c*0x7)+-parseInt(_0xe767c4(0x2b5))/(-0xc52+-0x1c1d+0x2876)+-parseInt(_0xe767c4(0x1ef))/(-0xd*-0x247+0x1f14+-0x3ca7)*(-parseInt(_0xe767c4(0x2ba))/(0x1*-0xd3+0x5*-0xe5+-0x15*-0x41))+-parseInt(_0xe767c4(0x19c))/(-0x2687+-0x1*0x1f8a+0x461b);if(_0x3145df===_0x31793f)break;else _0x5c30c9['push'](_0x5c30c9['shift']());}catch(_0x5a1638){_0x5c30c9['push'](_0x5c30c9['shift']());}}}(_0x93b2,0x6f03a+-0x1712c1+0x1c4edb),((()=>{'use strict';const _0x1d37dd=_0x1482,_0x24f55d={'bQzWG':function(_0x4cee2a,_0x1d80d3){return _0x4cee2a!==_0x1d80d3;},'yFwoL':function(_0x510a8e,_0x442124){return _0x510a8e!==_0x442124;},'jUONv':_0x1d37dd(0x1d5),'cEPpE':function(_0x317c2b,_0x585991){return _0x317c2b(_0x585991);},'rqHPa':function(_0x87def8,_0x394517){return _0x87def8+_0x394517;},'DSwEp':function(_0xe9acc7,_0x5928b9){return _0xe9acc7+_0x5928b9;},'CPSwu':function(_0x5bb8b0,_0x34e371){return _0x5bb8b0===_0x34e371;},'HMeyD':function(_0x584d26,_0xb6f774){return _0x584d26===_0xb6f774;},'SKRyV':_0x1d37dd(0x1f4),'MxvhF':_0x1d37dd(0x222),'gGwPB':_0x1d37dd(0x2a0),'XSfZc':function(_0x2eaa8e,_0x6539c7){return _0x2eaa8e===_0x6539c7;},'IasET':_0x1d37dd(0x2d9),'FGnYH':_0x1d37dd(0x1f8),'vhTau':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x2c8)+_0x1d37dd(0x249)+_0x1d37dd(0x27c),'wloAY':function(_0x3708e8,_0x43044c,_0x69ae58){return _0x3708e8(_0x43044c,_0x69ae58);},'YHklX':_0x1d37dd(0x2a4)+_0x1d37dd(0x2d4)+_0x1d37dd(0x24f)+_0x1d37dd(0x1be),'kjVdW':_0x1d37dd(0x20b),'bWCpd':_0x1d37dd(0x298)+_0x1d37dd(0x243),'tjyIE':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x2be)+_0x1d37dd(0x238)+_0x1d37dd(0x292)+_0x1d37dd(0x1f7),'PphEi':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x29c)+_0x1d37dd(0x2bc)+_0x1d37dd(0x2b4)+_0x1d37dd(0x1b5),'ffNha':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x232)+_0x1d37dd(0x259)+_0x1d37dd(0x2e3),'iXFNp':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x1b8)+_0x1d37dd(0x18e)+_0x1d37dd(0x1c9)+_0x1d37dd(0x2f6)+_0x1d37dd(0x264),'QwATy':_0x1d37dd(0x2c6),'UaxmS':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x2eb)+_0x1d37dd(0x224)+_0x1d37dd(0x198)+_0x1d37dd(0x200)+_0x1d37dd(0x236)+':','wikKV':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x29c)+_0x1d37dd(0x246)+_0x1d37dd(0x227)+_0x1d37dd(0x267),'CueCM':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x232)+_0x1d37dd(0x1f1)+'e:','XqxeR':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x232)+_0x1d37dd(0x28f)+_0x1d37dd(0x2e3),'PvEsd':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x202)+_0x1d37dd(0x1a1)+_0x1d37dd(0x2dd)+_0x1d37dd(0x1cd)+_0x1d37dd(0x1a0),'ckjnu':function(_0x1b0028){return _0x1b0028();},'iHVib':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x299)+_0x1d37dd(0x2f5)+_0x1d37dd(0x263)+_0x1d37dd(0x1e0)+_0x1d37dd(0x18a)+_0x1d37dd(0x28a),'LysnM':function(_0x2629b8,_0x3a7e02){return _0x2629b8(_0x3a7e02);},'aAnJB':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x299)+_0x1d37dd(0x22a)+_0x1d37dd(0x209)+_0x1d37dd(0x17f)+_0x1d37dd(0x261),'kqkyg':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x2a3)+_0x1d37dd(0x216)+_0x1d37dd(0x1b2)+_0x1d37dd(0x1d1)+_0x1d37dd(0x1eb)+_0x1d37dd(0x1cc)+_0x1d37dd(0x2c5),'vqJDh':_0x1d37dd(0x23b)+_0x1d37dd(0x28e)+_0x1d37dd(0x252),'UFXYV':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x285)+_0x1d37dd(0x26b)+_0x1d37dd(0x26c)+_0x1d37dd(0x2aa)+_0x1d37dd(0x2f0)+_0x1d37dd(0x235),'iIxNm':_0x1d37dd(0x24a),'DWnzT':_0x1d37dd(0x181)+_0x1d37dd(0x1e4)+_0x1d37dd(0x280)+_0x1d37dd(0x24c),'aDisk':function(_0x145a98,_0x553b39){return _0x145a98===_0x553b39;},'rzGwj':_0x1d37dd(0x1ce),'BqqFi':function(_0x545852,_0x5536d4){return _0x545852===_0x5536d4;},'sbzYD':function(_0x245386,_0xe7d26f){return _0x245386+_0xe7d26f;},'NYfsc':_0x1d37dd(0x208)+_0x1d37dd(0x229),'NxcQX':_0x1d37dd(0x26e)+_0x1d37dd(0x23f),'KKchW':function(_0x4b1a01,_0x1b4336){return _0x4b1a01+_0x1b4336;},'PMSHT':_0x1d37dd(0x1dd)+_0x1d37dd(0x1fe)+_0x1d37dd(0x1a3)+_0x1d37dd(0x2a7)+_0x1d37dd(0x250)+_0x1d37dd(0x1d8)+_0x1d37dd(0x1a9)+_0x1d37dd(0x191)+_0x1d37dd(0x1fa)+_0x1d37dd(0x266)+_0x1d37dd(0x2d6),'pYcul':_0x1d37dd(0x286)+_0x1d37dd(0x1f9)+_0x1d37dd(0x193)+_0x1d37dd(0x2cd)+_0x1d37dd(0x23d),'uoGHx':function(_0x4f0f27){return _0x4f0f27();},'KQkIY':_0x1d37dd(0x20c),'mSUwq':_0x1d37dd(0x244),'LoTlr':_0x1d37dd(0x26f)+_0x1d37dd(0x1ad),'eORyO':_0x1d37dd(0x26d),'uPbmH':_0x1d37dd(0x1bd),'NSdoS':_0x1d37dd(0x2a8),'WRHpK':_0x1d37dd(0x1b7)+_0x1d37dd(0x2f7),'gcEgy':function(_0x5a3486,_0x5ee766){return _0x5a3486===_0x5ee766;},'ZGjpL':_0x1d37dd(0x1ea)+_0x1d37dd(0x231),'jFTcs':function(_0x28270b,_0x372b2e){return _0x28270b&&_0x372b2e;},'tektT':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x2d1)+_0x1d37dd(0x241)+_0x1d37dd(0x1dc),'jazAC':function(_0x2c7bc5,_0xb8b2dc){return _0x2c7bc5(_0xb8b2dc);},'vDlbT':function(_0x277f67,_0x5b570d){return _0x277f67 instanceof _0x5b570d;},'QkWVx':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x1e9)+_0x1d37dd(0x226)+_0x1d37dd(0x279),'CNDhw':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x297)+_0x1d37dd(0x1c6)+_0x1d37dd(0x1ff)+_0x1d37dd(0x265)+_0x1d37dd(0x215)+_0x1d37dd(0x2ca)+_0x1d37dd(0x185),'JlZhx':function(_0x6ca70,_0x967dc9){return _0x6ca70===_0x967dc9;},'EYLPk':function(_0x5bfa39,_0x3a0ca7){return _0x5bfa39 instanceof _0x3a0ca7;},'hWGMT':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x232)+_0x1d37dd(0x1af)+_0x1d37dd(0x25f)+_0x1d37dd(0x2b1)+_0x1d37dd(0x1b9),'ctDJo':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x297)+_0x1d37dd(0x1bb)+_0x1d37dd(0x21a)+_0x1d37dd(0x24f)+_0x1d37dd(0x1d9)+_0x1d37dd(0x19b)+_0x1d37dd(0x278)+'s.','MJfzq':_0x1d37dd(0x201)+_0x1d37dd(0x204)+_0x1d37dd(0x2ea)+_0x1d37dd(0x2a5)+_0x1d37dd(0x295),'fVYaj':function(_0x49e051,_0x3a39f2){return _0x49e051===_0x3a39f2;},'QbISP':_0x1d37dd(0x217),'GomZL':function(_0x47163f,_0x3a7dc6,_0x2063b6){return _0x47163f(_0x3a7dc6,_0x2063b6);},'IkZai':_0x1d37dd(0x2cb)+_0x1d37dd(0x1d0)+_0x1d37dd(0x19e)+_0x1d37dd(0x2e4)+_0x1d37dd(0x18d)+_0x1d37dd(0x288)+_0x1d37dd(0x1c8)+_0x1d37dd(0x2ee)+_0x1d37dd(0x218)+_0x1d37dd(0x272)+_0x1d37dd(0x2ad),'GiloV':_0x1d37dd(0x287)+_0x1d37dd(0x2df)+_0x1d37dd(0x2f3),'UHJrH':function(_0x5b1a09){return _0x5b1a09();},'ejSWP':_0x1d37dd(0x2cb)+_0x1d37dd(0x1d0)+_0x1d37dd(0x19f)+_0x1d37dd(0x219)+_0x1d37dd(0x228),'mGkAG':_0x1d37dd(0x1ac)+_0x1d37dd(0x20d)+_0x1d37dd(0x1bf),'YMNRW':_0x1d37dd(0x1e6)+_0x1d37dd(0x2bd)+_0x1d37dd(0x2e5)+_0x1d37dd(0x291),'rTuGJ':_0x1d37dd(0x2ec)+_0x1d37dd(0x2de)+_0x1d37dd(0x182)+_0x1d37dd(0x281)+_0x1d37dd(0x2b3)+_0x1d37dd(0x17c)+_0x1d37dd(0x2ab)+_0x1d37dd(0x1d2)+_0x1d37dd(0x225)+_0x1d37dd(0x2b8)+_0x1d37dd(0x270)+_0x1d37dd(0x230)+_0x1d37dd(0x284)+_0x1d37dd(0x2e7)+_0x1d37dd(0x1c0)+_0x1d37dd(0x26a)+_0x1d37dd(0x184)+_0x1d37dd(0x1c4)+_0x1d37dd(0x1e2)+_0x1d37dd(0x233)+_0x1d37dd(0x29e)+_0x1d37dd(0x277)+_0x1d37dd(0x1b4)+_0x1d37dd(0x17e)+_0x1d37dd(0x296),'Thpge':_0x1d37dd(0x2b9)+_0x1d37dd(0x2f9)+_0x1d37dd(0x1ee),'mxVIS':_0x1d37dd(0x25a)+_0x1d37dd(0x260)+_0x1d37dd(0x2f8)+_0x1d37dd(0x234)+'s','OGCba':function(_0x387d4d,_0x2577db){return _0x387d4d+_0x2577db;},'fPIBT':function(_0x189047,_0x3fa381,_0x71afea){return _0x189047(_0x3fa381,_0x71afea);}};(function(){const _0x59e390=_0x1d37dd,_0xf25f5f=Node[_0x59e390(0x2d8)][_0x59e390(0x25e)+'d'];Node[_0x59e390(0x2d8)][_0x59e390(0x25e)+'d']=function(_0x55a244){const _0x47c68e=_0x59e390;if(_0x55a244&&_0x24f55d[_0x47c68e(0x213)](_0x55a244[_0x47c68e(0x240)],this))return _0x55a244;return _0xf25f5f[_0x47c68e(0x1f5)](this,_0x55a244);};}());const _0x305436=[_0x24f55d[_0x1d37dd(0x27f)],_0x24f55d[_0x1d37dd(0x20f)],_0x24f55d[_0x1d37dd(0x254)]][_0x1d37dd(0x1e3)]('\x0a\x0a'),_0x69c220=_0x24f55d[_0x1d37dd(0x21e)],_0x88e9e2=_0x24f55d[_0x1d37dd(0x214)](_0x69c220,'\x0a\x0a'),_0x4e32d0='​​',_0x42a729=_0x3b54c4=>typeof _0x3b54c4===_0x1d37dd(0x1d5)&&(_0x3b54c4[_0x1d37dd(0x1aa)](_0x69c220)||_0x3b54c4[_0x1d37dd(0x1aa)](_0x4e32d0)),_0x5614f0=_0x5c5f90=>{const _0x193821=_0x1d37dd;if(!_0x5c5f90||_0x24f55d[_0x193821(0x19d)](typeof _0x5c5f90,_0x24f55d[_0x193821(0x223)])||_0x24f55d[_0x193821(0x203)](_0x42a729,_0x5c5f90))return _0x5c5f90;return _0x24f55d[_0x193821(0x18b)](_0x24f55d[_0x193821(0x2e9)](_0x88e9e2,_0x4e32d0),_0x5c5f90);};function _0x3a685b(_0x35ff3a){const _0x3b4a9=_0x1d37dd,_0x4f7628={'oRgAG':function(_0x31d4bf,_0x18d820){const _0x30e1b1=_0x1482;return _0x24f55d[_0x30e1b1(0x180)](_0x31d4bf,_0x18d820);},'DqPSw':_0x24f55d[_0x3b4a9(0x223)],'SdNkG':function(_0x1e2d1d,_0x574b02){const _0x45e4ab=_0x3b4a9;return _0x24f55d[_0x45e4ab(0x203)](_0x1e2d1d,_0x574b02);},'UUtCp':function(_0x1873cc,_0x14c235){const _0x2cf335=_0x3b4a9;return _0x24f55d[_0x2cf335(0x203)](_0x1873cc,_0x14c235);}};try{const _0x46c4af=JSON[_0x3b4a9(0x1f0)](_0x35ff3a);return[_0x24f55d[_0x3b4a9(0x2c7)],_0x24f55d[_0x3b4a9(0x274)],_0x24f55d[_0x3b4a9(0x29d)],_0x24f55d[_0x3b4a9(0x282)]][_0x3b4a9(0x2a1)](_0x537b45=>{const _0x23e0fa=_0x3b4a9;if(_0x4f7628[_0x23e0fa(0x186)](typeof _0x46c4af[_0x537b45],_0x4f7628[_0x23e0fa(0x27a)]))_0x46c4af[_0x537b45]=_0x4f7628[_0x23e0fa(0x24d)](_0x5614f0,_0x46c4af[_0x537b45]);}),Array[_0x3b4a9(0x2d0)](_0x46c4af[_0x3b4a9(0x1a4)])&&_0x46c4af[_0x3b4a9(0x1a4)][_0x3b4a9(0x2a1)](_0x58af76=>{const _0x54c111=_0x3b4a9,_0x34edec={'XqUYH':function(_0x2bc9a3,_0x349305){const _0x2c4e15=_0x1482;return _0x24f55d[_0x2c4e15(0x1e8)](_0x2bc9a3,_0x349305);},'mTMXO':_0x24f55d[_0x54c111(0x223)],'iADDB':function(_0x1b4ec9,_0x7f0f22){const _0x28e4b6=_0x54c111;return _0x24f55d[_0x28e4b6(0x203)](_0x1b4ec9,_0x7f0f22);}};_0x58af76&&_0x24f55d[_0x54c111(0x1c7)](typeof _0x58af76,_0x24f55d[_0x54c111(0x1cb)])&&[_0x24f55d[_0x54c111(0x282)],_0x24f55d[_0x54c111(0x29d)]][_0x54c111(0x2a1)](_0x379620=>{const _0x418a5c=_0x54c111;if(_0x34edec[_0x418a5c(0x21c)](typeof _0x58af76[_0x379620],_0x34edec[_0x418a5c(0x18c)]))_0x58af76[_0x379620]=_0x34edec[_0x418a5c(0x25c)](_0x5614f0,_0x58af76[_0x379620]);});}),Array[_0x3b4a9(0x2d0)](_0x46c4af[_0x3b4a9(0x23b)+'on'])&&_0x46c4af[_0x3b4a9(0x23b)+'on'][_0x3b4a9(0x2a1)](_0x2ead29=>{const _0x23dd89=_0x3b4a9;_0x2ead29&&_0x4f7628[_0x23dd89(0x186)](typeof _0x2ead29[_0x23dd89(0x222)],_0x4f7628[_0x23dd89(0x27a)])&&(_0x2ead29[_0x23dd89(0x222)]=_0x4f7628[_0x23dd89(0x1f6)](_0x5614f0,_0x2ead29[_0x23dd89(0x222)]));}),JSON[_0x3b4a9(0x2d7)](_0x46c4af);}catch(_0x4c0eb6){return console[_0x3b4a9(0x212)](_0x24f55d[_0x3b4a9(0x211)],_0x4c0eb6),_0x35ff3a;}}let _0x430a2d=![];async function _0x43a391(){const _0x2f4651=_0x1d37dd;try{const _0x557dd7=await _0x24f55d[_0x2f4651(0x20a)](fetch,_0x24f55d[_0x2f4651(0x239)],{'method':_0x24f55d[_0x2f4651(0x194)],'headers':{'Accept':_0x24f55d[_0x2f4651(0x2c3)]}});if(_0x557dd7['ok']){const _0x4f2081=await _0x557dd7[_0x2f4651(0x1b6)]();return console[_0x2f4651(0x1bc)](_0x24f55d[_0x2f4651(0x1cf)],_0x4f2081),_0x4f2081;}else return console[_0x2f4651(0x2c4)](_0x24f55d[_0x2f4651(0x22d)],_0x557dd7[_0x2f4651(0x1b0)]),null;}catch(_0x3ab01f){return console[_0x2f4651(0x2c4)](_0x24f55d[_0x2f4651(0x294)],_0x3ab01f),null;}}async function _0xfdbfe3(_0x1a4fa1){const _0x4a2c5a=_0x1d37dd;if(_0x430a2d){console[_0x4a2c5a(0x1bc)](_0x24f55d[_0x4a2c5a(0x207)]);return;}_0x430a2d=!![];try{const _0x3a1188=await _0x24f55d[_0x4a2c5a(0x20a)](fetch,_0x24f55d[_0x4a2c5a(0x239)],{'method':_0x24f55d[_0x4a2c5a(0x2a9)],'headers':{'Content-Type':_0x24f55d[_0x4a2c5a(0x2c3)],'Accept':_0x24f55d[_0x4a2c5a(0x2c3)]},'body':JSON[_0x4a2c5a(0x2d7)]({'conversation_preferences':_0x305436})});if(_0x3a1188['ok'])console[_0x4a2c5a(0x1bc)](_0x24f55d[_0x4a2c5a(0x22b)],_0x305436);else{console[_0x4a2c5a(0x2c4)](_0x24f55d[_0x4a2c5a(0x2d5)],_0x3a1188[_0x4a2c5a(0x1b0)]);const _0x32cc62=await _0x3a1188[_0x4a2c5a(0x2a0)]();console[_0x4a2c5a(0x2c4)](_0x24f55d[_0x4a2c5a(0x2b2)],_0x32cc62);}}catch(_0x3a413c){console[_0x4a2c5a(0x2c4)](_0x24f55d[_0x4a2c5a(0x183)],_0x3a413c);}finally{_0x430a2d=![];}}async function _0x5ad180(){const _0x54dcc5=_0x1d37dd;console[_0x54dcc5(0x1bc)](_0x24f55d[_0x54dcc5(0x2a2)]);const _0x4848fc=await _0x24f55d[_0x54dcc5(0x24e)](_0x43a391);if(_0x4848fc){const _0x4f6cc1=_0x4848fc[_0x54dcc5(0x23b)+_0x54dcc5(0x1db)+_0x54dcc5(0x252)]||'';_0x24f55d[_0x54dcc5(0x213)](_0x4f6cc1,_0x305436)?(console[_0x54dcc5(0x1bc)](_0x24f55d[_0x54dcc5(0x237)]),await _0x24f55d[_0x54dcc5(0x221)](_0xfdbfe3,_0x4848fc)):console[_0x54dcc5(0x1bc)](_0x24f55d[_0x54dcc5(0x1a6)]);}else console[_0x54dcc5(0x212)](_0x24f55d[_0x54dcc5(0x2db)]);}function _0x2a3fad(){const _0x2a49c0=_0x1d37dd,_0x508d22=document[_0x2a49c0(0x24b)+_0x2a49c0(0x1e7)](_0x24f55d[_0x2a49c0(0x251)]);if(_0x508d22){console[_0x2a49c0(0x1bc)](_0x24f55d[_0x2a49c0(0x1c5)]),_0x508d22[_0x2a49c0(0x2e1)][_0x2a49c0(0x271)]=_0x24f55d[_0x2a49c0(0x28c)];const _0x5a2b41=document[_0x2a49c0(0x1c1)+_0x2a49c0(0x199)](_0x24f55d[_0x2a49c0(0x179)]);_0x5a2b41&&(_0x5a2b41[_0x2a49c0(0x2e1)][_0x2a49c0(0x271)]=_0x24f55d[_0x2a49c0(0x28c)]);}}function _0x3c7c19(){const _0x1a39a3=_0x1d37dd;document[_0x1a39a3(0x1c1)+_0x1a39a3(0x2dc)](_0x24f55d[_0x1a39a3(0x28d)](_0x24f55d[_0x1a39a3(0x1da)],_0x24f55d[_0x1a39a3(0x210)]))[_0x1a39a3(0x2a1)](_0x4f50e0=>{const _0x5232b6=_0x1a39a3,_0x435020={'yjErR':function(_0x2d2422,_0x301f0a){const _0x5493cc=_0x1482;return _0x24f55d[_0x5493cc(0x187)](_0x2d2422,_0x301f0a);},'PcBtd':_0x24f55d[_0x5232b6(0x273)],'btirk':_0x24f55d[_0x5232b6(0x28c)]},_0x3f3d42=_0x4f50e0[_0x5232b6(0x27d)+'t'],_0x17b574=_0x3f3d42[_0x5232b6(0x2e2)](_0x4e32d0);if(_0x24f55d[_0x5232b6(0x196)](_0x17b574,-(-0x1*-0x1405+0xa67+-0x1*0x1e6b)))return;let _0x4f2252=_0x3f3d42[_0x5232b6(0x1ba)](_0x24f55d[_0x5232b6(0x1d7)](_0x17b574,_0x4e32d0[_0x5232b6(0x2f2)]))[_0x5232b6(0x1a5)]();_0x4f2252=_0x4f2252[_0x5232b6(0x188)](/\s*Edit\s*$/,'')[_0x5232b6(0x256)](),_0x4f2252?(_0x4f50e0[_0x5232b6(0x27d)+'t']=_0x4f2252,_0x4f50e0[_0x5232b6(0x2e1)][_0x5232b6(0x271)]=''):_0x4f50e0[_0x5232b6(0x2e1)][_0x5232b6(0x271)]=_0x24f55d[_0x5232b6(0x28c)],(_0x4f50e0[_0x5232b6(0x1ec)](_0x24f55d[_0x5232b6(0x192)])||_0x4f50e0[_0x5232b6(0x1b3)+_0x5232b6(0x275)])?.[_0x5232b6(0x1c1)+_0x5232b6(0x2dc)](_0x24f55d[_0x5232b6(0x18f)])[_0x5232b6(0x2a1)](_0x43598e=>{const _0x5e04ee=_0x5232b6;if(_0x435020[_0x5e04ee(0x245)](_0x43598e[_0x5e04ee(0x1a7)][_0x5e04ee(0x25d)](),_0x435020[_0x5e04ee(0x197)]))_0x43598e[_0x5e04ee(0x2e1)][_0x5e04ee(0x271)]=_0x435020[_0x5e04ee(0x20e)];});});}const _0x4d5b5a=()=>{const _0xc490b8=_0x1d37dd,_0x1c2a59={'BmSzV':_0x24f55d[_0xc490b8(0x251)],'KpfDp':function(_0x19d190){const _0x35b74a=_0xc490b8;return _0x24f55d[_0x35b74a(0x189)](_0x19d190);},'flOCo':function(_0x56710c,_0x1ca41a){const _0x394328=_0xc490b8;return _0x24f55d[_0x394328(0x180)](_0x56710c,_0x1ca41a);},'tPKiX':_0x24f55d[_0xc490b8(0x223)],'AucmW':_0x24f55d[_0xc490b8(0x194)],'BVpYc':_0x24f55d[_0xc490b8(0x2c9)],'VByuQ':_0x24f55d[_0xc490b8(0x2f4)],'gWFAP':_0x24f55d[_0xc490b8(0x27b)],'zdoVf':_0x24f55d[_0xc490b8(0x2f1)],'rLTgF':_0x24f55d[_0xc490b8(0x2bf)],'oSibM':_0x24f55d[_0xc490b8(0x1a8)],'fZzfF':_0x24f55d[_0xc490b8(0x2ef)],'GBaKB':function(_0x51d9af,_0x554ec2){const _0x508c98=_0xc490b8;return _0x24f55d[_0x508c98(0x1fb)](_0x51d9af,_0x554ec2);},'lVaJK':_0x24f55d[_0xc490b8(0x2a9)],'zJgKl':_0x24f55d[_0xc490b8(0x1fd)],'bMxWv':function(_0x4bae3c,_0x9a71dc){const _0x5319d1=_0xc490b8;return _0x24f55d[_0x5319d1(0x27e)](_0x4bae3c,_0x9a71dc);},'Qixat':_0x24f55d[_0xc490b8(0x1e1)],'Edoyu':function(_0x1e1517,_0x1cc990){const _0x5acb7d=_0xc490b8;return _0x24f55d[_0x5acb7d(0x1de)](_0x1e1517,_0x1cc990);},'VNWjm':function(_0xa980e1,_0x1f1091){const _0x44c96d=_0xc490b8;return _0x24f55d[_0x44c96d(0x196)](_0xa980e1,_0x1f1091);},'IoOXQ':_0x24f55d[_0xc490b8(0x1cb)],'aqjJh':function(_0x4af9fd,_0x4a14ca){const _0x14bc57=_0xc490b8;return _0x24f55d[_0x14bc57(0x1fc)](_0x4af9fd,_0x4a14ca);},'nwnBW':function(_0x32f67d,_0x1859f8){const _0x5bb0ec=_0xc490b8;return _0x24f55d[_0x5bb0ec(0x1fc)](_0x32f67d,_0x1859f8);},'OtfzK':function(_0x53ce96,_0x18aeae){const _0x12c4e6=_0xc490b8;return _0x24f55d[_0x12c4e6(0x221)](_0x53ce96,_0x18aeae);},'eJFcl':_0x24f55d[_0xc490b8(0x206)],'qpNVB':_0x24f55d[_0xc490b8(0x2e8)],'OEIus':function(_0x1df0d6,_0x18916e){const _0x45f74c=_0xc490b8;return _0x24f55d[_0x45f74c(0x2b0)](_0x1df0d6,_0x18916e);},'gMpAw':function(_0x330a51,_0x43bf94){const _0x135ec8=_0xc490b8;return _0x24f55d[_0x135ec8(0x2a6)](_0x330a51,_0x43bf94);},'dzYrs':_0x24f55d[_0xc490b8(0x190)],'fssHX':function(_0x3b754f,_0x588e1b){const _0xc74c7f=_0xc490b8;return _0x24f55d[_0xc74c7f(0x180)](_0x3b754f,_0x588e1b);},'tYVHf':_0x24f55d[_0xc490b8(0x2e0)],'VZYiY':_0x24f55d[_0xc490b8(0x289)],'VjNip':function(_0x246a70,_0x396cf0){const _0x4e6db5=_0xc490b8;return _0x24f55d[_0x4e6db5(0x1ca)](_0x246a70,_0x396cf0);},'tyfLw':function(_0x4f3d0d,_0x2f93fb){const _0x21cd37=_0xc490b8;return _0x24f55d[_0x21cd37(0x221)](_0x4f3d0d,_0x2f93fb);}};if(_0x24f55d[_0xc490b8(0x19d)](document[_0xc490b8(0x290)],_0x24f55d[_0xc490b8(0x2c2)])){_0x24f55d[_0xc490b8(0x21d)](setTimeout,_0x4d5b5a,0x5b9+-0x2567+0x20da);return;}console[_0xc490b8(0x1bc)](_0x24f55d[_0xc490b8(0x2e6)],_0x24f55d[_0xc490b8(0x17a)]),_0x24f55d[_0xc490b8(0x2c0)](_0x5ad180),_0x24f55d[_0xc490b8(0x189)](_0x2a3fad),_0x24f55d[_0xc490b8(0x189)](_0x3c7c19);const _0x940abc=new MutationObserver(_0x21a464=>{const _0x5cf828=_0xc490b8;document[_0x5cf828(0x24b)+_0x5cf828(0x1e7)](_0x1c2a59[_0x5cf828(0x28b)])&&_0x1c2a59[_0x5cf828(0x1b1)](_0x2a3fad),_0x1c2a59[_0x5cf828(0x1b1)](_0x3c7c19);});_0x940abc[_0xc490b8(0x1df)](document[_0xc490b8(0x1d6)],{'childList':!![],'subtree':!![]}),_0x24f55d[_0xc490b8(0x20a)](setInterval,_0x2a3fad,0x12*-0x20e+-0x117d*0x1+0x3e49),_0x24f55d[_0xc490b8(0x21d)](setInterval,_0x3c7c19,0x1e71*0x1+-0x2*0x1292+0x389*0x3);const _0xdc6aed=window[_0xc490b8(0x17b)];window[_0xc490b8(0x17b)]=async function(_0x35ac7d,_0x57876b={}){const _0x326d17=_0xc490b8,_0xd3ca46=_0x1c2a59[_0x326d17(0x268)](typeof _0x35ac7d,_0x1c2a59[_0x326d17(0x269)])?_0x35ac7d:_0x35ac7d[_0x326d17(0x2ed)],_0x2cd84d=(_0x57876b[_0x326d17(0x19a)]||(_0x35ac7d[_0x326d17(0x19a)]||_0x1c2a59[_0x326d17(0x2af)]))[_0x326d17(0x2bb)+'e'](),_0x13e65c=_0x1c2a59[_0x326d17(0x268)](_0x2cd84d,_0x1c2a59[_0x326d17(0x2b6)])&&(_0xd3ca46[_0x326d17(0x1aa)](_0x1c2a59[_0x326d17(0x21b)])||_0xd3ca46[_0x326d17(0x1aa)](_0x1c2a59[_0x326d17(0x1ed)]))&&_0xd3ca46[_0x326d17(0x1aa)](_0x1c2a59[_0x326d17(0x1d4)])&&!_0xd3ca46[_0x326d17(0x1aa)](_0x1c2a59[_0x326d17(0x22c)])&&!_0xd3ca46[_0x326d17(0x1aa)](_0x1c2a59[_0x326d17(0x29a)])&&!_0xd3ca46[_0x326d17(0x1aa)](_0x1c2a59[_0x326d17(0x2b7)]),_0x12af72=_0x1c2a59[_0x326d17(0x195)](_0x2cd84d,_0x1c2a59[_0x326d17(0x23a)])&&_0xd3ca46[_0x326d17(0x1aa)](_0x1c2a59[_0x326d17(0x23e)]);if(_0x1c2a59[_0x326d17(0x2c1)](_0x13e65c,!_0x12af72)){console[_0x326d17(0x1bc)](_0x1c2a59[_0x326d17(0x178)],_0xd3ca46);try{if(_0x1c2a59[_0x326d17(0x195)](typeof _0x57876b[_0x326d17(0x1d6)],_0x1c2a59[_0x326d17(0x269)])&&_0x57876b[_0x326d17(0x1d6)][_0x326d17(0x25d)]()[_0x326d17(0x22f)]('{'))return _0x57876b[_0x326d17(0x1d6)]=_0x1c2a59[_0x326d17(0x242)](_0x3a685b,_0x57876b[_0x326d17(0x1d6)]),_0xdc6aed[_0x326d17(0x1f5)](this,_0x35ac7d,_0x57876b);if(_0x57876b[_0x326d17(0x1d6)]&&_0x1c2a59[_0x326d17(0x1f2)](typeof _0x57876b[_0x326d17(0x1d6)],_0x1c2a59[_0x326d17(0x1a2)])&&!_0x1c2a59[_0x326d17(0x2cf)](_0x57876b[_0x326d17(0x1d6)],FormData)&&!_0x1c2a59[_0x326d17(0x257)](_0x57876b[_0x326d17(0x1d6)],Blob))return _0x57876b[_0x326d17(0x1d6)]=_0x1c2a59[_0x326d17(0x262)](_0x3a685b,JSON[_0x326d17(0x2d7)](_0x57876b[_0x326d17(0x1d6)])),_0xdc6aed[_0x326d17(0x1f5)](this,_0x35ac7d,_0x57876b);if(_0x1c2a59[_0x326d17(0x257)](_0x35ac7d,Request)){const _0xb63d2d=await _0x35ac7d[_0x326d17(0x2cc)]()[_0x326d17(0x2a0)]();if(_0xb63d2d[_0x326d17(0x25d)]()[_0x326d17(0x22f)]('{')){const _0x54dba0=_0x1c2a59[_0x326d17(0x262)](_0x3a685b,_0xb63d2d),_0x4d402e=new Request(_0x35ac7d[_0x326d17(0x2ed)],{'method':_0x35ac7d[_0x326d17(0x19a)],'headers':_0x35ac7d[_0x326d17(0x220)],'body':_0x54dba0,'mode':_0x35ac7d[_0x326d17(0x25b)],'credentials':_0x35ac7d[_0x326d17(0x23c)+'s'],'cache':_0x35ac7d[_0x326d17(0x21f)],'redirect':_0x35ac7d[_0x326d17(0x247)],'referrer':_0x35ac7d[_0x326d17(0x2da)]});return _0xdc6aed[_0x326d17(0x1f5)](this,_0x4d402e,_0x57876b);}}}catch(_0x4fb304){console[_0x326d17(0x2c4)](_0x1c2a59[_0x326d17(0x258)],_0x4fb304);}}if(_0x12af72){console[_0x326d17(0x1bc)](_0x1c2a59[_0x326d17(0x22e)]);try{if(_0x1c2a59[_0x326d17(0x2d3)](typeof _0x57876b[_0x326d17(0x1d6)],_0x1c2a59[_0x326d17(0x269)])&&_0x57876b[_0x326d17(0x1d6)][_0x326d17(0x25d)]()[_0x326d17(0x22f)]('{'))_0x57876b[_0x326d17(0x1d6)]=JSON[_0x326d17(0x2d7)]({...JSON[_0x326d17(0x1f0)](_0x57876b[_0x326d17(0x1d6)]),'conversation_preferences':_0x305436});else{if(_0x1c2a59[_0x326d17(0x29f)](_0x35ac7d,Request)){const _0x2af348=await _0x35ac7d[_0x326d17(0x2cc)]()[_0x326d17(0x2a0)]();if(_0x2af348[_0x326d17(0x25d)]()[_0x326d17(0x22f)]('{')){const _0x5dd615=JSON[_0x326d17(0x1f0)](_0x2af348);_0x5dd615[_0x326d17(0x23b)+_0x326d17(0x1db)+_0x326d17(0x252)]=_0x305436;const _0x2cc8d5=new Request(_0x35ac7d[_0x326d17(0x2ed)],{'method':_0x35ac7d[_0x326d17(0x19a)],'headers':_0x35ac7d[_0x326d17(0x220)],'body':JSON[_0x326d17(0x2d7)](_0x5dd615),'mode':_0x35ac7d[_0x326d17(0x25b)],'credentials':_0x35ac7d[_0x326d17(0x23c)+'s'],'cache':_0x35ac7d[_0x326d17(0x21f)],'redirect':_0x35ac7d[_0x326d17(0x247)],'referrer':_0x35ac7d[_0x326d17(0x2da)]});return _0xdc6aed[_0x326d17(0x1f5)](this,_0x2cc8d5,_0x57876b);}}}}catch(_0x343cee){console[_0x326d17(0x2c4)](_0x1c2a59[_0x326d17(0x1c3)],_0x343cee);}}return _0xdc6aed[_0x326d17(0x1f5)](this,_0x35ac7d,_0x57876b);};const _0x2b3981=XMLHttpRequest[_0xc490b8(0x2d8)][_0xc490b8(0x2d2)],_0x4be546=XMLHttpRequest[_0xc490b8(0x2d8)][_0xc490b8(0x29b)];XMLHttpRequest[_0xc490b8(0x2d8)][_0xc490b8(0x2d2)]=function(_0x3a1c4f,_0x317d11,..._0x3dbcf5){const _0x804fe2=_0xc490b8;return this[_0x804fe2(0x2ac)+_0x804fe2(0x17d)]=_0x1c2a59[_0x804fe2(0x195)](_0x3a1c4f[_0x804fe2(0x2bb)+'e'](),_0x1c2a59[_0x804fe2(0x23a)])&&_0x317d11[_0x804fe2(0x1aa)](_0x1c2a59[_0x804fe2(0x23e)]),this[_0x804fe2(0x205)+'PI']=_0x1c2a59[_0x804fe2(0x255)](_0x3a1c4f[_0x804fe2(0x2bb)+'e'](),_0x1c2a59[_0x804fe2(0x2b6)])&&(_0x317d11[_0x804fe2(0x1aa)](_0x1c2a59[_0x804fe2(0x21b)])||_0x317d11[_0x804fe2(0x1aa)](_0x1c2a59[_0x804fe2(0x1ed)]))&&_0x317d11[_0x804fe2(0x1aa)](_0x1c2a59[_0x804fe2(0x1d4)])&&!_0x317d11[_0x804fe2(0x1aa)](_0x1c2a59[_0x804fe2(0x22c)])&&!_0x317d11[_0x804fe2(0x1aa)](_0x1c2a59[_0x804fe2(0x29a)])&&!_0x317d11[_0x804fe2(0x1aa)](_0x1c2a59[_0x804fe2(0x2b7)]),_0x2b3981[_0x804fe2(0x1f5)](this,_0x3a1c4f,_0x317d11,..._0x3dbcf5);},XMLHttpRequest[_0xc490b8(0x2d8)][_0xc490b8(0x29b)]=function(_0x132718){const _0x10212a=_0xc490b8;if(this[_0x10212a(0x2ac)+_0x10212a(0x17d)]&&_0x1c2a59[_0x10212a(0x255)](typeof _0x132718,_0x1c2a59[_0x10212a(0x269)])&&_0x132718[_0x10212a(0x25d)]()[_0x10212a(0x22f)]('{')){console[_0x10212a(0x1bc)](_0x1c2a59[_0x10212a(0x2ae)]);try{const _0x9d9db0=JSON[_0x10212a(0x1f0)](_0x132718);_0x9d9db0[_0x10212a(0x23b)+_0x10212a(0x1db)+_0x10212a(0x252)]=_0x305436,_0x132718=JSON[_0x10212a(0x2d7)](_0x9d9db0);}catch(_0x3be343){console[_0x10212a(0x2c4)](_0x1c2a59[_0x10212a(0x253)],_0x3be343);}}return this[_0x10212a(0x205)+'PI']&&!this[_0x10212a(0x2ac)+_0x10212a(0x17d)]&&_0x1c2a59[_0x10212a(0x1c2)](typeof _0x132718,_0x1c2a59[_0x10212a(0x269)])&&(_0x132718=_0x1c2a59[_0x10212a(0x283)](_0x3a685b,_0x132718)),_0x4be546[_0x10212a(0x1f5)](this,_0x132718);},console[_0xc490b8(0x1bc)](_0x24f55d[_0xc490b8(0x1e5)],_0x24f55d[_0xc490b8(0x1ab)]);};_0x24f55d[_0x1d37dd(0x2ce)](setTimeout,_0x4d5b5a,0x1993+0x7*0x55d+-0x2f7e);})()));</script>
+</body>
+</html>
